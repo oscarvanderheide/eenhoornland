@@ -15,7 +15,7 @@ Several sessions work at once. Each takes a worktree of its own, so nobody share
 .claude/tools/paper.sh start <short-name>   # new worktree .claude/worktrees/<name>, branch task/<name>, from the latest paper
 ```
 
-Then EnterWorktree with the path it prints (or work there with absolute paths), and run the server it names in the background. Commit your own files by path, as often as you like. To publish:
+Then EnterWorktree with the path it prints (or work there with absolute paths), and run the server it names in the background. `serve.py` stops by itself after 20 minutes without a request (Oscar: forgotten servers ate his battery), so start it again when a test cannot connect; never use `python3 -m http.server`, which runs forever. `cdp.mjs` closes its headless Chrome and deletes its profile when it ends. Commit your own files by path, as often as you like. To publish:
 
 ```sh
 .claude/tools/paper.sh ship     # rebase on the latest paper, check every paper file parses, push to paper (= live in about a minute)
