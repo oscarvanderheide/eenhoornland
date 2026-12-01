@@ -10,7 +10,7 @@ Blocked (exit 2, the reason goes back to Claude):
 Only real commands are judged: words inside a quoted commit message are not.
 Test by hand:  echo '{"tool_input":{"command":"git add -A"}}' | python3 .claude/hooks/guard-git.py; echo $?
 """
-import json, shlex, sys
+import json, re, shlex, sys
 
 try:
     cmd = json.load(sys.stdin).get('tool_input', {}).get('command', '') or ''
@@ -18,6 +18,16 @@ except Exception:
     sys.exit(0)
 if 'git' not in cmd:
     sys.exit(0)
+# heredoc bodies are text, not commands (and an apostrophe in one made the whole command unreadable): drop them
+def no_heredocs(c):
+    out, lines, i = [], c.split('\n'), 0
+    while i < len(lines):
+        out.append(lines[i]); m = re.search(r"<<-?\s*['\"]?(\w+)['\"]?", lines[i]); i += 1
+        if m:
+            while i < len(lines) and lines[i].strip() != m.group(1): i += 1
+            i += 1
+    return '\n'.join(out)
+cmd = no_heredocs(cmd).replace('\n', ' ;\n')   # (a new line ends a command, as ; does)
 try:
     lex = shlex.shlex(cmd, posix=True, punctuation_chars=True)
     lex.whitespace_split = True
@@ -73,7 +83,7 @@ def why(seg):
         return '`git clean` deletes untracked files, other sessions\' new files too. Delete your own files by name.'
     if sub == 'push':
         if any(a.startswith('--force') for a in args) or 'f' in short:
-            return 'A force push can throw away commits other sessions pushed. Rebase on the latest and push normally (`.claude/tools/paper.sh ship` does this).'
+            return 'A force push can throw away commits other sessions pushed. Rebase on the latest and push normally.'
     return None
 
 for seg in segs:
