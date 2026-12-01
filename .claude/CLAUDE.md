@@ -35,7 +35,7 @@ Ship as often as there is something worth showing Oscar. When the task is finish
 
 ## Traps (each has cost a debugging round)
 
-- The paper files are written in long lines. **A `//` comment patched into the middle of a line swallows the code after it.** Put comments on a line of their own. A hook checks every edit (`.claude/hooks/check-js.sh`) and git checks every commit (`.claude/hooks/pre-commit.sh`), but a swallowed line can still parse: when a patch "does nothing", look at what a comment ate first.
+- **A `//` comment patched into the middle of a line swallows the code after it.** It happened five times while the files were written in long lines; since 2026-12-01 they are formatted by prettier (`.prettierrc.json`, and the edit hook formats every file you edit, so read a file again after editing it). Put comments on a line of their own. A hook checks every edit (`.claude/hooks/check-js.sh`) and git checks every commit (`.claude/hooks/pre-commit.sh`), but a swallowed line can still parse: when a patch "does nothing", look at what a comment ate first.
 - `node --check file.js` passes anything here. Use `sh tests/parse.sh` (feeds each file in as a module), and trust only a page that loads.
 - `__p.toy(name)` adds a field `on` to a toy, overwriting a field of that name. Call toy state something else.
 - While a toy plays (`S.play`), a tap never reaches `S.tap` handlers: paper.js turns it into a short push or `act`. A toy that should answer a tap reads that push itself.
